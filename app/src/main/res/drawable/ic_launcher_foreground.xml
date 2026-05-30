@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Background Circle for Contrast -->
+    <path
+        android:fillColor="#1E1E2F"
+        android:pathData="M54,54m-32,0a32,32 0 1,1 64,0a32,32 0 1,1 -64,0" />
+
+    <!-- Circular conversion loop -->
+    <!-- Top arc -->
+    <path
+        android:strokeWidth="3.5"
+        android:strokeColor="#6C5CE7"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M38,50 C38,40 48,34 58,36 C64,37 69,41 71,46" />
+    <!-- Arrow head for top arc -->
+    <path
+        android:fillColor="#6C5CE7"
+        android:pathData="M71,46 L67,42 L75,41 Z" />
+
+    <!-- Bottom arc -->
+    <path
+        android:strokeWidth="3.5"
+        android:strokeColor="#00CEC9"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M70,58 C70,68 60,74 50,72 C44,71 39,67 37,62" />
+    <!-- Arrow head for bottom arc -->
+    <path
+        android:fillColor="#00CEC9"
+        android:pathData="M37,62 L41,66 L33,67 Z" />
+
+    <!-- Play Symbol in the center -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,43 L65,54 L48,65 Z" />
+</vector>

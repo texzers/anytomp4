@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AnyToMP4</string>
+    <string name="app_tagline">Convert any video to MP4 — instantly</string>
+
+    <!-- Home screen -->
+    <string name="tap_to_pick">Tap to pick a video</string>
+    <string name="supported_formats_hint">MKV, AVI, MOV, WEBM, FLV and more</string>
+    <string name="supported_formats_header">SUPPORTED FORMATS</string>
+    <string name="offline_badge">100% offline · No uploads · No tracking</string>
+
+    <!-- Convert screen -->
+    <string name="convert_title">Convert to MP4</string>
+    <string name="start_conversion">Start Conversion</string>
+    <string name="cancel_conversion">Cancel</string>
+    <string name="preparing">Preparing conversion…</string>
+    <string name="conversion_cancelled">Conversion cancelled</string>
+    <string name="try_again">Try Again</string>
+    <string name="speed_label">Speed: %s</string>
+
+    <!-- Result screen -->
+    <string name="conversion_complete">Conversion Complete!</string>
+    <string name="file_ready">Your MP4 file is ready</string>
+    <string name="share">Share</string>
+    <string name="play">Play</string>
+    <string name="convert_another">Convert Another Video</string>
+    <string name="done_badge">Done</string>
+    <string name="no_player_found">No video player found on this device.</string>
+
+    <!-- Errors -->
+    <string name="error_conversion_failed">Conversion Failed</string>
+    <string name="error_permission_denied">Storage permission is required to read and save videos.</string>
+    <string name="error_file_not_found">The selected file could not be found. It may have been moved or deleted.</string>
+    <string name="error_file_too_large">File exceeds the maximum allowed size of 500MB.</string>
+    <string name="error_insufficient_storage">Not enough storage space. Please free up space and try again.</string>
+    <string name="error_unsupported_format">This format is not supported. Please try MKV, AVI, MOV, WEBM, or FLV.</string>
+    <string name="error_metadata_read">Could not read video metadata. Please try another file.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="retry">Retry</string>
+    <string name="dismiss">Dismiss</string>
+
+    <!-- File info labels -->
+    <string name="label_format">Format</string>
+    <string name="label_size">Size</string>
+    <string name="label_duration">Duration</string>
+    <string name="label_resolution">Resolution</string>
+
+    <!-- FileProvider authority -->
+    <string name="file_provider_authority" translatable="false">com.vidconvert.anytom4.fileprovider</string>
+
+    <!-- Share chooser -->
+    <string name="share_via">Share Video via</string>
+</resources>

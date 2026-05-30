@@ -1,0 +1,15 @@
+*.iml
+.gradle
+/local.properties
+/.idea/workspace.xml
+/.idea/libraries
+/.idea/shelf
+/.idea/caches
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+.DS_Store
+*.apk
+*.aar
