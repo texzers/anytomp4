@@ -41,6 +41,9 @@ class FFmpegDataSource @Inject constructor(
     /** Stores the current output cache path so it can be deleted on cancel */
     @Volatile private var currentOutputPath: String? = null
 
+    /** Stores the active FFmpeg session so we can cancel it specifically */
+    @Volatile private var activeSession: com.arthenica.ffmpegkit.FFmpegSession? = null
+
     /**
      * Starts async FFmpeg conversion.
      *
@@ -77,9 +80,10 @@ class FFmpegDataSource @Inject constructor(
 
         Timber.d("FFmpeg command: ${command.joinToString(" ")}")
 
-        FFmpegKit.executeWithArgumentsAsync(
+        activeSession = FFmpegKit.executeWithArgumentsAsync(
             command,
             { session ->
+                activeSession = null
                 val rc = session.returnCode
                 when {
                     ReturnCode.isSuccess(rc) -> {
@@ -109,7 +113,13 @@ class FFmpegDataSource @Inject constructor(
 
     /** Cancels the active FFmpeg session and deletes the incomplete output file */
     fun cancelConversion() {
-        FFmpegKit.cancel()
+        val session = activeSession
+        if (session != null) {
+            FFmpegKit.cancel(session.sessionId)
+            activeSession = null
+        } else {
+            FFmpegKit.cancel()
+        }
         currentOutputPath?.let { FileUtils.safeDelete(it) }
         currentOutputPath = null
         Timber.i("FFmpeg: conversion cancelled and output cleaned")
