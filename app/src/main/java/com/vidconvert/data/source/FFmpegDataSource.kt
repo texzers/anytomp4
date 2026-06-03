@@ -25,7 +25,6 @@ class FFmpegDataSource @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     companion object {
-        const val MAX_FILE_SIZE_MB = 500
         const val OUTPUT_DIR = "VidConvert"
 
         val SUPPORTED_FORMATS = setOf(
@@ -142,13 +141,8 @@ class FFmpegDataSource @Inject constructor(
             throw ConversionException.UnsupportedFormat(format)
         }
 
-        // Size check
-        val fileSizeMb = file.size / (1024L * 1024L)
-        if (fileSizeMb > MAX_FILE_SIZE_MB) {
-            throw ConversionException.FileTooLarge(MAX_FILE_SIZE_MB)
-        }
-
         // Storage check (require file size + 100 MB buffer for output)
+        val fileSizeMb = file.size / (1024L * 1024L)
         val available = FileUtils.getAvailableStorageMb()
         val required = fileSizeMb + 100L
         if (required > available) {
