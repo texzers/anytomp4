@@ -12,9 +12,11 @@ import com.vidconvert.domain.model.ConversionProgress
 import com.vidconvert.domain.model.VideoFile
 import com.vidconvert.domain.repository.ConversionRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
@@ -125,8 +127,8 @@ class ConversionRepositoryImpl @Inject constructor(
      * Queries MediaStore columns: name, size, duration, width, height.
      * Falls back gracefully if some columns are missing.
      */
-    override suspend fun getVideoInfo(uri: Uri): VideoFile? {
-        return try {
+    override suspend fun getVideoInfo(uri: Uri): VideoFile? = withContext(Dispatchers.IO) {
+        try {
             val projection = arrayOf(
                 OpenableColumns.DISPLAY_NAME,
                 OpenableColumns.SIZE,
