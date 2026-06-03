@@ -198,36 +198,67 @@ class ConversionRepositoryImpl @Inject constructor(
 
     /**
      * Resolves and prepares the input video file path for FFmpeg.
-     * Copies the content URI to a temporary cache file if direct reading is restricted.
+     *
+     * Only returns the path directly for true file:// URIs.
+     * All content:// URIs (including Android Photo Picker, MediaStore, and
+     * cloud-backed URIs) must go through ContentResolver — FFmpeg cannot open
+     * content:// URIs or their internal URI path components directly.
      */
     private fun prepareInputPath(uri: Uri): String? {
-        // If it's already a direct file path, return it
-        if (uri.scheme == "file" || uri.path?.startsWith("/") == true) {
-            return uri.path
+        // Only direct file:// URIs can be passed to FFmpeg as-is
+        if (uri.scheme == "file") {
+            val path = uri.path
+            if (!path.isNullOrBlank() && File(path).exists()) {
+                Timber.d("Resolved path via file:// URI: $path")
+                return path
+            }
         }
 
-        // Strategy 1: MediaStore DATA column (only for API < 29)
+        // Strategy 1: MediaStore DATA column (only reliable on API < 29)
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
             val legacyPath = resolveLegacyPathOnly(uri)
             if (legacyPath != null) {
-                Timber.d("Resolved path via DATA: $legacyPath")
+                Timber.d("Resolved path via DATA column: $legacyPath")
                 return legacyPath
             }
         }
 
-        // Strategy 2: Copy to cache (scoped storage fallback)
+        // Strategy 2: Copy to cache via ContentResolver (handles all content:// URIs including
+        // Photo Picker URIs like content://com.android.providers.media.photopicker/media/...)
         return try {
-            val ext = uri.lastPathSegment?.substringAfterLast('.') ?: "mp4"
+            // Derive a sensible extension from the URI or fall back to ts/mp4
+            val uriStr = uri.toString()
+            val ext = when {
+                uriStr.contains(".ts",  ignoreCase = true) -> "ts"
+                uriStr.contains(".mkv", ignoreCase = true) -> "mkv"
+                uriStr.contains(".avi", ignoreCase = true) -> "avi"
+                uriStr.contains(".mov", ignoreCase = true) -> "mov"
+                uriStr.contains(".flv", ignoreCase = true) -> "flv"
+                uriStr.contains(".wmv", ignoreCase = true) -> "wmv"
+                uriStr.contains(".webm",ignoreCase = true) -> "webm"
+                else -> {
+                    // Try MIME type
+                    context.contentResolver.getType(uri)
+                        ?.substringAfterLast('/')
+                        ?.lowercase()
+                        ?.takeIf { it.length in 2..4 }
+                        ?: "mp4"
+                }
+            }
             val cacheFile = File(context.cacheDir, "input_${System.currentTimeMillis()}.$ext")
+            Timber.d("Copying input to cache: ${cacheFile.absolutePath}")
             context.contentResolver.openInputStream(uri)?.use { input ->
                 cacheFile.outputStream().use { output -> input.copyTo(output) }
             }
-            if (cacheFile.exists()) {
-                Timber.d("Resolved path via cache copy: ${cacheFile.absolutePath}")
+            if (cacheFile.exists() && cacheFile.length() > 0) {
+                Timber.d("Cache copy complete: ${cacheFile.absolutePath} (${cacheFile.length()} bytes)")
                 cacheFile.absolutePath
-            } else null
+            } else {
+                Timber.e("Cache copy produced empty or missing file")
+                null
+            }
         } catch (e: Exception) {
-            Timber.e(e, "Cache copy fallback failed")
+            Timber.e(e, "Cache copy fallback failed for URI: $uri")
             null
         }
     }
